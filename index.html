@@ -13,9 +13,8 @@
       --bg-bottom: #15243d;
       --paper-bg: #f6ebd9;
       --paper-ink: #2b211c;
-      --card-dark: rgba(15, 25, 44, 0.82);
-      --card-light: rgba(246, 235, 217, 0.95);
-      --accent: #e06384;
+      --card-dark: rgba(15, 25, 44, 0.85);
+      --card-light: rgba(246, 235, 217, 0.96);
       --text-light: #fff8f0;
       --muted-light: #c9d4e8;
     }
@@ -59,7 +58,6 @@
         radial-gradient(circle at 92% 14%, rgba(22, 35, 58, 0.96) 46px, transparent 48px);
       pointer-events: none;
       z-index: 1;
-      transition: opacity 0.9s ease;
     }
 
     body.sunny-mode .clouds-top {
@@ -79,8 +77,8 @@
       position: fixed;
       top: 14px;
       left: 14px;
-      z-index: 10;
-      background: rgba(255, 255, 255, 0.14);
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.16);
       color: var(--text-light);
       border: 1px solid rgba(255, 255, 255, 0.25);
       backdrop-filter: blur(8px);
@@ -94,40 +92,32 @@
 
     .app-wrap {
       position: relative;
-      z-index: 3;
+      z-index: 10;
       max-width: 440px;
       margin: 0 auto;
     }
 
     .screen {
       display: none;
-      animation: fadeSlide 0.45s ease;
     }
 
     .screen.active {
       display: block;
+      animation: fadeSlide 0.4s ease;
     }
 
     @keyframes fadeSlide {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    /* الشاشة 1: ورقة الرسالة */
     .letter-paper {
       background: var(--paper-bg);
       color: var(--paper-ink);
       border-radius: 26px;
-      padding: 24px 20px 28px;
+      padding: 24px 20px 26px;
       box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.45);
-      margin-top: 26px;
+      margin-top: 32px;
     }
 
     .rain-cloud-badge {
@@ -152,34 +142,25 @@
     }
 
     .letter-body {
-      font-size: 1.06rem;
-      line-height: 1.95;
-      min-height: 250px;
+      font-size: 1.05rem;
+      line-height: 1.9;
       white-space: pre-line;
       font-weight: 600;
-    }
-
-    .signature-box {
-      margin-top: 18px;
-      text-align: left;
-      opacity: 0;
-      transition: opacity 0.6s ease;
-    }
-
-    .signature-box.show {
-      opacity: 1;
+      margin-bottom: 16px;
     }
 
     .sig-sub {
       font-size: 0.85rem;
       color: #6b5b52;
-      margin-bottom: 4px;
+      margin-bottom: 2px;
+      text-align: left;
     }
 
     .sig-name {
       font-family: 'Aref Ruqaa', serif;
       font-size: 1.9rem;
       color: #7b1e36;
+      text-align: left;
     }
 
     .primary-pill-btn {
@@ -195,14 +176,8 @@
       font-weight: 800;
       cursor: pointer;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
-      transition: transform 0.16s ease, opacity 0.35s ease;
     }
 
-    .primary-pill-btn:active {
-      transform: scale(0.97);
-    }
-
-    /* الشاشة 2: وعود مني إلك */
     .screen-heading {
       font-family: 'Aref Ruqaa', serif;
       font-size: 2rem;
@@ -221,24 +196,17 @@
       background: var(--card-light);
       color: var(--paper-ink);
       border-radius: 20px;
-      padding: 16px 16px;
+      padding: 16px;
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
-      opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.45s ease, transform 0.45s ease;
     }
 
     .promise-card.shown {
       display: flex;
-    }
-
-    .promise-card.visible {
-      opacity: 1;
-      transform: translateY(0);
+      animation: fadeSlide 0.4s ease;
     }
 
     .promise-text {
@@ -266,8 +234,8 @@
 
     .promises-seal {
       margin-top: 16px;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 18px;
       padding: 12px 14px;
       text-align: center;
@@ -277,12 +245,10 @@
       display: none;
     }
 
-    .promises-seal.visible {
+    .promises-seal.shown {
       display: block;
-      animation: fadeSlide 0.45s ease;
     }
 
-    /* الشاشة 3: مقياس الزعل */
     .mood-box {
       text-align: center;
       padding-top: 22px;
@@ -292,8 +258,6 @@
       font-size: 4.3rem;
       line-height: 1.15;
       margin: 10px auto 8px;
-      transition: transform 0.25s ease;
-      filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.28));
     }
 
     .mad-percent {
@@ -324,7 +288,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      background: rgba(224, 99, 132, 0.2);
+      background: rgba(224, 99, 132, 0.22);
       border: 1px solid rgba(255, 138, 166, 0.45);
       color: #ffc2d1;
       font-size: 0.85rem;
@@ -356,15 +320,13 @@
 
     #to-ask-btn.ready {
       display: block;
-      animation: fadeSlide 0.4s ease;
     }
 
-    /* الشاشة 4: سامحتيني؟ */
     .ask-card {
       background: var(--card-light);
       color: var(--paper-ink);
       border-radius: 22px;
-      padding: 18px 18px;
+      padding: 18px;
       margin: 14px auto 22px;
       box-shadow: 0 14px 30px rgba(0, 0, 0, 0.26);
     }
@@ -411,7 +373,6 @@
       cursor: pointer;
     }
 
-    /* الشاشة 5: رجعت الشمس */
     .sunny-hero {
       text-align: center;
       padding-top: 18px;
@@ -441,7 +402,7 @@
       background: var(--card-light);
       color: var(--paper-ink);
       border-radius: 22px;
-      padding: 18px 18px;
+      padding: 18px;
       box-shadow: 0 14px 30px rgba(90, 40, 35, 0.16);
       display: flex;
       align-items: center;
@@ -520,19 +481,23 @@
       <div class="letter-paper">
         <div class="rain-cloud-badge">🌧️</div>
         <div class="recipient-name">غزل،</div>
-        <div class="letter-body" id="letter-typewriter"></div>
-        <div class="signature-box" id="signature-box">
-          <div class="sig-sub">اللي ما بيعرف ينام وإنتِ زعلانة،</div>
-          <div class="sig-name">جيجي</div>
-        </div>
+        <div class="letter-body" id="letter-typewriter">بعرف إني زعّلتك... وبعرف إن «آسف» لحالها ما بتكفي.
+
+بس من وقت ما زعلتي، الدنيا كلها صارت رمادية... حتى القهوة صار طعمها غلط.
+
+إنتِ أحلى شي بنهاري، وما بدي يمرق يوم وإنتِ بعيدة عني بقلبك.
+
+سامحيني... وأنا رح عوّضك عن كل دقيقة زعل.</div>
+        <div class="sig-sub">اللي ما بيعرف ينام وإنتِ زعلانة،</div>
+        <div class="sig-name">جيجي</div>
       </div>
-      <button class="primary-pill-btn" id="to-promises-btn">وفي كمان شي... 👇</button>
+      <button class="primary-pill-btn" id="to-promises-btn" type="button">وفي كمان شي... 👇</button>
     </section>
 
     <!-- 2. وعود مني إلك -->
     <section class="screen" id="screen-2">
       <h2 class="screen-heading">ووعود مني إلك...</h2>
-      <div class="promises-stack" id="promises-stack">
+      <div class="promises-stack">
         <div class="promise-card" id="p-card-1">
           <div class="promise-text">ما رح خلّيكي تنامي وإنتِ زعلانة.</div>
           <div class="stamp-circle">وعد</div>
@@ -547,7 +512,7 @@
         </div>
       </div>
       <div class="promises-seal" id="promises-seal">🤍 ختمنا الوعود... وهذول من قلبي لقلبك</div>
-      <button class="primary-pill-btn" id="to-slider-btn" style="display:none;">خلّيني إسألك شي 👀</button>
+      <button class="primary-pill-btn" id="to-slider-btn" type="button" style="display:none;">خلّيني إسألك شي 👀</button>
     </section>
 
     <!-- 3. مقياس الزعل -->
@@ -567,7 +532,7 @@
           </div>
         </div>
 
-        <button class="primary-pill-btn" id="to-ask-btn">عندي سؤال أخير</button>
+        <button class="primary-pill-btn" id="to-ask-btn" type="button">عندي سؤال أخير</button>
       </div>
     </section>
 
@@ -579,8 +544,8 @@
         <div class="ask-bubble-text" id="ask-bubble-text">فكّري منيح قبل ما تجاوبيني 😉</div>
       </div>
 
-      <button class="btn-forgive-big" id="forgive-confirm-btn">سامحتك 🤍</button>
-      <button class="btn-still-mad-sub" id="still-mad-btn">لسا زعلانة 😔</button>
+      <button class="btn-forgive-big" id="forgive-confirm-btn" type="button">سامحتك 🤍</button>
+      <button class="btn-still-mad-sub" id="still-mad-btn" type="button">لسا زعلانة 😔</button>
     </section>
 
     <!-- 5. رجعت الشمس -->
@@ -609,77 +574,288 @@
           ردّي على جيجي 💬
         </a>
 
-        <button class="restart-btn" id="restart-btn">من الأول</button>
+        <button class="restart-btn" id="restart-btn" type="button">من الأول</button>
       </div>
     </section>
   </div>
 
   <script>
-    // صوت مطر طبيعي مولّد بالمتصفح بدون ملفات خارجية
     let audioCtx = null;
     let rainGain = null;
     let isRainSoundOn = false;
     const soundBtn = document.getElementById("sound-toggle-btn");
 
     function startRainAudio() {
-      if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new Ctx();
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+          const bufferSize = audioCtx.sampleRate * 2;
+          const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const output = noiseBuffer.getChannelData(0);
+          let lastOut = 0.0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            output[i] = (lastOut + 0.04 * white) / 1.04;
+            lastOut = output[i];
+            output[i] *= 2.4;
+          }
+          const whiteNoise = audioCtx.createBufferSource();
+          whiteNoise.buffer = noiseBuffer;
+          whiteNoise.loop = true;
 
-        const bufferSize = audioCtx.sampleRate * 2;
-        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const output = noiseBuffer.getChannelData(0);
-        let lastOut = 0.0;
-        for (let i = 0; i < bufferSize; i++) {
-          const white = Math.random() * 2 - 1;
-          output[i] = (lastOut + 0.04 * white) / 1.04;
-          lastOut = output[i];
-          output[i] *= 2.4;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.value = 1150;
+          filter.Q.value = 0.65;
+
+          rainGain = audioCtx.createGain();
+          rainGain.gain.value = 0.0001;
+
+          whiteNoise.connect(filter);
+          filter.connect(rainGain);
+          rainGain.connect(audioCtx.destination);
+          whiteNoise.start(0);
         }
-
-        const whiteNoise = audioCtx.createBufferSource();
-        whiteNoise.buffer = noiseBuffer;
-        whiteNoise.loop = true;
-
-        const filter = audioCtx.createBiquadFilter();
-        filter.type = "bandpass";
-        filter.frequency.value = 1150;
-        filter.Q.value = 0.65;
-
-        rainGain = audioCtx.createGain();
-        rainGain.gain.value = 0.0001;
-
-        whiteNoise.connect(filter);
-        filter.connect(rainGain);
-        rainGain.connect(audioCtx.destination);
-        whiteNoise.start(0);
-      }
-
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume();
-      }
-      rainGain.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.25);
-      isRainSoundOn = true;
-      soundBtn.textContent = "🌧️ صوت المطر: شغال";
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        rainGain.gain.setTargetAtTime(0.22, audioCtx.currentTime, 0.25);
+        isRainSoundOn = true;
+        soundBtn.textContent = "🌧️ صوت المطر: شغال";
+      } catch (e) {}
     }
 
     function stopRainAudio() {
-      if (rainGain && audioCtx) {
-        rainGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.15);
-      }
+      try {
+        if (rainGain && audioCtx) {
+          rainGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.15);
+        }
+      } catch (e) {}
       isRainSoundOn = false;
       soundBtn.textContent = "🔇 صوت المطر: مكتوم";
     }
 
     soundBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (isRainSoundOn) {
-        stopRainAudio();
-      } else {
-        startRainAudio();
-      }
+      if (isRainSoundOn) stopRainAudio();
+      else startRainAudio();
     });
 
-    document.addEventListener(
-      "pointerdown",
-      () => {
+    document.addEventListener("pointerdown", () => {
+      if (!isSunny && !isRainSoundOn) startRainAudio();
+    }, { once: true });
+
+    const screens = {
+      1: document.getElementById("screen-1"),
+      2: document.getElementById("screen-2"),
+      3: document.getElementById("screen-3"),
+      4: document.getElementById("screen-4"),
+      5: document.getElementById("screen-5")
+    };
+
+    let isSunny = false;
+    let rejectCount = 0;
+    let stillMadStep = 0;
+
+    function showScreen(num) {
+      Object.values(screens).forEach((s) => s.classList.remove("active"));
+      if (screens[num]) screens[num].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    const promiseIds = ["p-card-1", "p-card-2", "p-card-3"];
+    const sealEl = document.getElementById("promises-seal");
+    const toSliderBtn = document.getElementById("to-slider-btn");
+    let promiseTimers = [];
+
+    function runPromisesSequence() {
+      promiseTimers.forEach((t) => clearTimeout(t));
+      promiseTimers = [];
+      sealEl.classList.remove("shown");
+      toSliderBtn.style.display = "none";
+
+      promiseIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("shown");
+      });
+
+      promiseIds.forEach((id, idx) => {
+        const t = setTimeout(() => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add("shown");
+        }, 650 * (idx + 1));
+        promiseTimers.push(t);
+      });
+
+      const sealTimer = setTimeout(() => {
+        sealEl.classList.add("shown");
+        toSliderBtn.style.display = "block";
+      }, 650 * (promiseIds.length + 1));
+      promiseTimers.push(sealTimer);
+    }
+
+    document.getElementById("to-promises-btn").addEventListener("click", () => {
+      showScreen(2);
+      runPromisesSequence();
+    });
+
+    toSliderBtn.addEventListener("click", () => {
+      showScreen(3);
+    });
+
+    const slider = document.getElementById("mad-slider");
+    const madEmoji = document.getElementById("mood-emoji");
+    const madPercent = document.getElementById("mad-percent");
+    const madCaption = document.getElementById("mad-caption");
+    const toAskBtn = document.getElementById("to-ask-btn");
+
+    function updateMoodScale() {
+      const val = Number(slider.value);
+      madPercent.textContent = `زعلانة ${val}٪`;
+
+      if (val >= 85) {
+        madEmoji.textContent = "😠";
+        madCaption.textContent = "عارف إنك زعلانة كتير... وحقك على راسي";
+      } else if (val >= 65) {
+        madEmoji.textContent = "😒";
+        madCaption.textContent = "نزل الغضب شوي... بس لسا في عتب بعيونك";
+      } else if (val >= 45) {
+        madEmoji.textContent = "😕";
+        madCaption.textContent = "عم يخف الزعل شوي شوي... قربنا";
+      } else if (val >= 30) {
+        madEmoji.textContent = "🥺";
+        madCaption.textContent = "وصلنا لـ ٣٠٪... صار فينا نحكي بصراحة";
+      } else if (val > 0) {
+        madEmoji.textContent = "😊";
+        madCaption.textContent = "هيك صار الجو أهدى بكثير... ضحكتك بتكفي";
+      } else {
+        madEmoji.textContent = "🥰";
+        madCaption.textContent = "صفر زعل؟ أحلى خبر سمعته اليوم 🤍";
+      }
+
+      if (val <= 30) toAskBtn.classList.add("ready");
+      else toAskBtn.classList.remove("ready");
+    }
+
+    slider.addEventListener("input", updateMoodScale);
+    updateMoodScale();
+
+    toAskBtn.addEventListener("click", () => {
+      stillMadStep = 0;
+      document.getElementById("ask-bubble-text").textContent = "فكّري منيح قبل ما تجاوبيني 😉";
+      document.getElementById("still-mad-btn").textContent = "لسا زعلانة 😔";
+      showScreen(4);
+    });
+
+    const stillMadMessages = [
+      { bubble: "طيب... وإذا عزمتك عالعشا؟ 🍽️", btn: "متأكدة؟ 🤨" },
+      { bubble: "وكنافة بعد العشا كمان؟ 🍰", btn: "طيب... لسا؟ 😅" },
+      { bubble: "وبنمشي معك قد ما بدك... بلا ولا تأفّيفة 😉", btn: "لسا عم فكّر 🙄" },
+      { bubble: "خلص... ما ضل غير زر واحد 😉", btn: "لسا زعلانة شوي 🥺" }
+    ];
+
+    document.getElementById("still-mad-btn").addEventListener("click", () => {
+      rejectCount++;
+      const item = stillMadMessages[stillMadStep % stillMadMessages.length];
+      document.getElementById("ask-bubble-text").textContent = item.bubble;
+      document.getElementById("still-mad-btn").textContent = item.btn;
+      stillMadStep++;
+      spawnConfetti(14);
+    });
+
+    document.getElementById("forgive-confirm-btn").addEventListener("click", () => {
+      isSunny = true;
+      stopRainAudio();
+      document.body.classList.add("sunny-mode");
+      document.getElementById("reject-count-text").textContent =
+        rejectCount === 0 ? "ولا مرة" : rejectCount === 1 ? "مرة وحدة" : rejectCount === 2 ? "مرتين" : `${rejectCount} مرات`;
+      showScreen(5);
+      spawnConfetti(48);
+    });
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      isSunny = false;
+      rejectCount = 0;
+      stillMadStep = 0;
+      document.body.classList.remove("sunny-mode");
+      slider.value = 100;
+      updateMoodScale();
+      showScreen(1);
+    });
+
+    const canvas = document.getElementById("weather-canvas");
+    const ctx = canvas.getContext("2d");
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+
+    window.addEventListener("resize", () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    });
+
+    const rainDrops = Array.from({ length: 90 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      len: 10 + Math.random() * 14,
+      speed: 5.5 + Math.random() * 6,
+      alpha: 0.18 + Math.random() * 0.24
+    }));
+
+    const confetti = [];
+    const colors = ["#ff7597", "#ffd166", "#7bdff2", "#b8f2e6", "#ff9f1c"];
+
+    function spawnConfetti(count) {
+      for (let i = 0; i < count; i++) {
+        confetti.push({
+          x: Math.random() * w,
+          y: -20 - Math.random() * 140,
+          size: 7 + Math.random() * 7,
+          vy: 1.8 + Math.random() * 2.8,
+          vx: (Math.random() - 0.5) * 2.2,
+          color: colors[i % colors.length],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.12
+        });
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, w, h);
+      if (!isSunny) {
+        ctx.strokeStyle = "rgba(185, 210, 255, 0.36)";
+        ctx.lineWidth = 1.2;
+        for (const d of rainDrops) {
+          ctx.globalAlpha = d.alpha;
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - 1.5, d.y + d.len);
+          ctx.stroke();
+          d.y += d.speed;
+          d.x -= 0.6;
+          if (d.y > h) {
+            d.y = -20;
+            d.x = Math.random() * w;
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const p = confetti[i];
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+        ctx.restore();
+        p.y += p.vy;
+        p.x += p.vx;
+        p.rot += p.vRot;
+        if (p.y > h + 30) confetti.splice(i, 1);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script>
+</body>
+</html>
