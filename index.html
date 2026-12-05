@@ -3,33 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حقك عليّ.. 🤍</title>
+  <title>غزل.. حقك عليّ 🤍</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-top: #090d16;
-      --bg-bottom: #121a2b;
-      --card-bg: rgba(18, 26, 43, 0.72);
-      --card-border: rgba(255, 255, 255, 0.12);
-      --text-main: #f4f6fb;
-      --text-muted: #b7c2d6;
-      --accent: #e56b8a;
-      --accent-soft: rgba(229, 107, 138, 0.18);
-      --warm-glow: rgba(255, 196, 130, 0.16);
-      --success: #7bd8a6;
+      --bg-top: #0c1526;
+      --bg-bottom: #182742;
+      --paper-bg: #f6ebd9;
+      --paper-ink: #2b211c;
+      --card-dark: rgba(16, 27, 48, 0.78);
+      --card-light: rgba(246, 235, 217, 0.94);
+      --accent: #d95d7e;
+      --accent-dark: #592633;
+      --text-light: #fff8f0;
+      --muted-light: #cbd6ea;
     }
 
-    body.forgiven {
-      --bg-top: #261623;
-      --bg-bottom: #422233;
-      --card-bg: rgba(58, 30, 45, 0.72);
-      --card-border: rgba(255, 214, 185, 0.24);
-      --text-main: #fff8f3;
-      --text-muted: #f5dcd1;
-      --accent: #ff7b9c;
-      --accent-soft: rgba(255, 123, 156, 0.22);
+    body.sunny-mode {
+      --bg-top: #f7c7b4;
+      --bg-bottom: #fae4d4;
+      --text-light: #4a2824;
+      --muted-light: #7c4d45;
     }
 
     * {
@@ -42,433 +38,759 @@
     body {
       min-height: 100vh;
       font-family: 'Cairo', sans-serif;
-      color: var(--text-main);
-      background: radial-gradient(circle at 50% 0%, var(--warm-glow), transparent 55%),
-                  linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-light);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
       background-attachment: fixed;
-      transition: background 1.4s ease, color 1s ease;
+      transition: background 1.2s ease, color 0.9s ease;
       overflow-x: hidden;
       position: relative;
-      padding: 28px 16px 64px;
+      padding: 20px 14px 56px;
     }
 
-    #effects-canvas {
+    .clouds-top {
+      position: fixed;
+      top: -10px;
+      left: 0;
+      right: 0;
+      height: 110px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(30, 46, 76, 0.95) 42px, transparent 44px),
+        radial-gradient(circle at 42% 10%, rgba(26, 40, 68, 0.95) 52px, transparent 54px),
+        radial-gradient(circle at 72% 22%, rgba(30, 46, 76, 0.95) 46px, transparent 48px),
+        radial-gradient(circle at 92% 14%, rgba(24, 38, 64, 0.95) 44px, transparent 46px);
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.9s ease;
+    }
+
+    body.sunny-mode .clouds-top {
+      opacity: 0.25;
+    }
+
+    #weather-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 0;
+      z-index: 2;
     }
 
-    .container {
+    .app-wrap {
       position: relative;
-      z-index: 1;
-      max-width: 540px;
+      z-index: 3;
+      max-width: 440px;
       margin: 0 auto;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeSlide 0.45s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* الشاشة 1: ورقة الرسالة */
+    .letter-paper {
+      background: var(--paper-bg);
+      color: var(--paper-ink);
+      border-radius: 26px;
+      padding: 24px 20px 28px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      position: relative;
+    }
+
+    .rain-cloud-badge {
+      width: 68px;
+      height: 54px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(130, 110, 95, 0.35);
       display: flex;
-      flex-direction: column;
-      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 14px;
+      background: rgba(255, 255, 255, 0.4);
     }
 
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-radius: 24px;
-      padding: 24px 20px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
-      transition: all 0.6s ease;
-    }
-
-    .header-tag {
-      display: inline-block;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.06);
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-
-    h1 {
+    .recipient-name {
       font-family: 'Aref Ruqaa', serif;
-      font-size: 2.1rem;
-      line-height: 1.35;
-      margin-bottom: 8px;
+      font-size: 2.25rem;
+      color: #6b2436;
+      margin-bottom: 12px;
+      line-height: 1.25;
     }
 
-    .subtitle {
-      color: var(--text-muted);
-      font-size: 0.98rem;
-      line-height: 1.7;
+    .letter-body {
+      font-size: 1.06rem;
+      line-height: 1.95;
+      min-height: 250px;
+      white-space: pre-line;
+      font-weight: 600;
     }
 
-    .timer-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin: 20px 0 16px;
-      direction: ltr;
+    .signature-box {
+      margin-top: 18px;
+      text-align: left;
+      opacity: 0;
+      transition: opacity 0.6s ease;
     }
 
-    .time-box {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 12px 6px;
-      text-align: center;
+    .signature-box.show {
+      opacity: 1;
     }
 
-    .time-num {
-      font-size: 1.45rem;
-      font-weight: 800;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
+    .sig-sub {
+      font-size: 0.85rem;
+      color: #6b5b52;
+      margin-bottom: 4px;
     }
 
-    .time-label {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      margin-top: 2px;
+    .sig-name {
+      font-family: 'Aref Ruqaa', serif;
+      font-size: 1.9rem;
+      color: #7b1e36;
     }
 
-    .status-note {
-      text-align: center;
-      font-size: 0.92rem;
-      color: var(--text-muted);
-      min-height: 24px;
-      margin-bottom: 16px;
-    }
-
-    .actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    button {
-      font-family: 'Cairo', sans-serif;
+    .primary-pill-btn {
+      margin-top: 20px;
+      width: 100%;
+      background: var(--paper-bg);
+      color: var(--paper-ink);
       border: none;
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 14px 18px;
-      font-size: 1rem;
-      font-weight: 700;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.02rem;
+      font-weight: 800;
       cursor: pointer;
-      transition: transform 0.18s ease, opacity 0.3s ease, background 0.3s ease;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      transition: transform 0.16s ease;
     }
 
-    button:active {
+    .primary-pill-btn:active {
       transform: scale(0.97);
     }
 
-    .btn-forgive {
-      background: linear-gradient(135deg, #e56b8a, #c84b6e);
-      color: #fff;
-      box-shadow: 0 10px 24px rgba(229, 107, 138, 0.35);
+    /* الشاشة 2: وعود مني إلك */
+    .screen-heading {
+      font-family: 'Aref Ruqaa', serif;
+      font-size: 2rem;
+      text-align: center;
+      margin: 26px 0 22px;
+      line-height: 1.35;
     }
 
-    .btn-still-mad {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-muted);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      font-size: 0.92rem;
-      padding: 11px 16px;
-    }
-
-    .locked-section {
-      display: none;
-      opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.8s ease, transform 0.8s ease;
-    }
-
-    .locked-section.unlocked {
+    .promises-stack {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 14px;
     }
 
-    .locked-section.visible {
+    .promise-card {
+      background: var(--card-light);
+      color: var(--paper-ink);
+      border-radius: 20px;
+      padding: 16px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .promise-card.visible {
       opacity: 1;
       transform: translateY(0);
     }
 
-    .section-title {
-      font-family: 'Aref Ruqaa', serif;
-      font-size: 1.55rem;
-      margin-bottom: 12px;
-      color: #ffd6be;
-    }
-
-    .letter-text {
-      font-size: 1.04rem;
-      line-height: 1.95;
-      white-space: pre-line;
-      min-height: 120px;
-    }
-
-    .sweet-note {
-      margin-top: 16px;
-      padding: 14px 16px;
-      border-radius: 16px;
-      background: var(--accent-soft);
-      border-right: 4px solid var(--accent);
+    .promise-text {
       font-size: 0.98rem;
-      line-height: 1.8;
-      color: #fff2ec;
+      font-weight: 700;
+      line-height: 1.65;
+      flex: 1;
     }
 
-    .promises-list {
-      list-style: none;
+    .stamp-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2px dashed #b93848;
+      color: #b93848;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Aref Ruqaa', serif;
+      font-size: 1rem;
+      font-weight: 700;
+      transform: rotate(-14deg);
+      flex-shrink: 0;
+    }
+
+    /* الشاشة 3: مقياس الزعل */
+    .mood-box {
+      text-align: center;
+      padding-top: 16px;
+    }
+
+    .face-circle {
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      background: #f3b5b0;
+      margin: 14px auto 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      transition: background 0.35s ease, transform 0.25s ease;
+      position: relative;
     }
 
-    .promises-list li {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 13px 15px;
-      font-size: 0.96rem;
-      line-height: 1.7;
+    .face-eyes {
       display: flex;
-      align-items: flex-start;
-      gap: 10px;
+      gap: 28px;
+      font-size: 1.35rem;
+      color: #2b1d1d;
+      font-weight: 800;
+      margin-bottom: 6px;
     }
 
-    .final-box {
-      text-align: center;
+    .face-mouth {
+      width: 36px;
+      height: 16px;
+      border: 3px solid #2b1d1d;
+      border-bottom: none;
+      border-radius: 24px 24px 0 0;
+      transition: all 0.25s ease;
     }
 
-    .final-reply {
-      margin-top: 14px;
+    .face-mouth.happy {
+      border-top: none;
+      border-bottom: 3px solid #2b1d1d;
+      border-radius: 0 0 24px 24px;
+    }
+
+    .face-mouth.neutral {
+      height: 0;
+      border-radius: 0;
+      border-bottom: 3px solid #2b1d1d;
+    }
+
+    .mad-percent {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ff8aa6;
+      margin-bottom: 8px;
+    }
+
+    .mad-caption {
+      font-size: 1.02rem;
       font-weight: 700;
+      min-height: 36px;
+      margin-bottom: 18px;
+    }
+
+    .slider-wrap {
+      background: var(--card-dark);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 18px 16px 14px;
+      margin-bottom: 18px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #ef6c8d;
+      height: 8px;
+      cursor: pointer;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--muted-light);
+      margin-top: 8px;
+    }
+
+    /* الشاشة 4: سامحتيني؟ */
+    .ask-card {
+      background: var(--card-light);
+      color: var(--paper-ink);
+      border-radius: 22px;
+      padding: 18px 18px;
+      margin: 14px auto 22px;
+      position: relative;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.26);
+    }
+
+    .sender-tag {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #8c3348;
+      margin-bottom: 6px;
+    }
+
+    .ask-bubble-text {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.75;
+      min-height: 54px;
+    }
+
+    .btn-forgive-big {
+      width: 100%;
+      background: linear-gradient(135deg, #ef6d8e, #d44c70);
+      color: #fff;
+      border: none;
+      border-radius: 18px;
+      padding: 15px 18px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(212, 76, 112, 0.4);
+      margin-bottom: 12px;
+    }
+
+    .btn-still-mad-sub {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-light);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* الشاشة 5: رجعت الشمس */
+    .sunny-hero {
+      text-align: center;
+      padding-top: 10px;
+    }
+
+    .sun-rainbow {
+      font-size: 3.4rem;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .sunny-title {
+      font-family: 'Aref Ruqaa', serif;
+      font-size: 2.05rem;
+      color: #5b2522;
+      line-height: 1.3;
+    }
+
+    .sunny-sub {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #6d3632;
+      margin: 6px 0 18px;
+    }
+
+    .summary-card {
+      background: var(--card-light);
+      color: var(--paper-ink);
+      border-radius: 22px;
+      padding: 18px 18px;
+      box-shadow: 0 14px 30px rgba(90, 40, 35, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .summary-lines {
+      text-align: right;
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.8;
+    }
+
+    .summary-date {
+      color: #7c4d45;
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .approved-stamp {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2.5px solid #2e8b57;
+      color: #2e8b57;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      transform: rotate(-10deg);
+      flex-shrink: 0;
+      background: rgba(46, 139, 87, 0.08);
+    }
+
+    .wa-reply-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: #4e2220;
+      color: #fff8f2;
+      border-radius: 18px;
+      padding: 15px 18px;
       font-size: 1.05rem;
-      color: #ffe3d3;
-      min-height: 28px;
+      font-weight: 800;
+      box-shadow: 0 12px 24px rgba(78, 34, 32, 0.28);
+      margin-bottom: 12px;
+    }
+
+    .restart-btn {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.65);
+      color: #5b2522;
+      border: 1px solid rgba(91, 37, 34, 0.2);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <canvas id="effects-canvas"></canvas>
+  <div class="clouds-top"></div>
+  <canvas id="weather-canvas"></canvas>
 
-  <main class="container">
-    <section class="card" id="gate-card">
-      <span class="header-tag">🌧️ تحت المطر.. قبل ما يصفى الجو</span>
-      <h1>حقك عليّ يا أغلى الناس</h1>
-      <p class="subtitle">
-        ما بيمشي الحال ولا بيفتح الكلام من تحت إلا لما تصفرّي العداد وتقوليلي إنو خفّ زعلك شوي.
-      </p>
-
-      <div class="timer-grid">
-        <div class="time-box">
-          <div class="time-num" id="days">00</div>
-          <div class="time-label">أيام</div>
-        </div>
-        <div class="time-box">
-          <div class="time-num" id="hours">00</div>
-          <div class="time-label">ساعات</div>
-        </div>
-        <div class="time-box">
-          <div class="time-num" id="minutes">00</div>
-          <div class="time-label">دقائق</div>
-        </div>
-        <div class="time-box">
-          <div class="time-num" id="seconds">00</div>
-          <div class="time-label">ثواني</div>
+  <div class="app-wrap">
+    <!-- 1. الرسالة -->
+    <section class="screen active" id="screen-1">
+      <div class="letter-paper">
+        <div class="rain-cloud-badge">🌧️</div>
+        <div class="recipient-name">غزل،</div>
+        <div class="letter-body" id="letter-typewriter"></div>
+        <div class="signature-box" id="signature-box">
+          <div class="sig-sub">اللي ما بيعرف ينام وإنتِ زعلانة،</div>
+          <div class="sig-name">جيجي</div>
         </div>
       </div>
+      <button class="primary-pill-btn" id="to-promises-btn">وفي كمان شي... 👇</button>
+    </section>
 
-      <div class="status-note" id="status-note">
-        قديش صارلك زعلانة مني؟ العداد شغال والصفحة مقفلة لحد ما تسامحيني.
+    <!-- 2. وعود مني إلك -->
+    <section class="screen" id="screen-2">
+      <h2 class="screen-heading">ووعود مني إلك...</h2>
+      <div class="promises-stack" id="promises-stack">
+        <div class="promise-card">
+          <div class="promise-text">ما رح خلّيكي تنامي وإنتِ زعلانة.</div>
+          <div class="stamp-circle">وعد</div>
+        </div>
+        <div class="promise-card">
+          <div class="promise-text">رح أسمعك للآخر... قبل ما أحكي.</div>
+          <div class="stamp-circle">وعد</div>
+        </div>
+        <div class="promise-card">
+          <div class="promise-text">وكل ما غبت، رح إنتِ تقرّري قديش بحبك.</div>
+          <div class="stamp-circle">وعد</div>
+        </div>
       </div>
+      <button class="primary-pill-btn" id="to-slider-btn">خلّيني إسألك شي 👀</button>
+    </section>
 
-      <div class="actions" id="gate-actions">
-        <button class="btn-forgive" id="forgive-btn">سامحتك.. صفّر العداد 🤍</button>
-        <button class="btn-still-mad" id="still-mad-btn">لسا زعلانة شوي 🌧️</button>
+    <!-- 3. مقياس الزعل -->
+    <section class="screen" id="screen-3">
+      <div class="mood-box">
+        <h2 class="screen-heading" style="margin-top: 8px; margin-bottom: 8px;">قديش لسا زعلانة مني؟</h2>
+        <div class="face-circle" id="face-circle">
+          <div class="face-eyes" id="face-eyes">
+            <span>•</span>
+            <span>•</span>
+          </div>
+          <div class="face-mouth" id="face-mouth"></div>
+        </div>
+        <div class="mad-percent" id="mad-percent">زعلانة ١٠٠٪</div>
+        <div class="mad-caption" id="mad-caption">عارف إنك زعلانة... ومعك حق</div>
+
+        <div class="slider-wrap">
+          <input type="range" id="mad-slider" min="0" max="100" value="100" />
+          <div class="slider-labels">
+            <span>كتير</span>
+            <span>ولا شي</span>
+          </div>
+        </div>
+
+        <button class="primary-pill-btn" id="to-ask-btn">خلص... عندي سؤال أخير</button>
       </div>
     </section>
 
-    <div class="locked-section" id="unlocked-content">
-      <section class="card">
-        <h2 class="section-title">رسالة من القلب..</h2>
-        <p class="letter-text" id="typewriter-letter"></p>
-        <div class="sweet-note" id="sweet-under-note">
-          ع فكرة.. حتى وإنتي زعلانة بتضلي أحلى وأغلى شي بحياتي، بس رضاكي وضحكتك بيقلبوا الدنيا كلها جنة.
+    <!-- 4. سامحتيني؟ -->
+    <section class="screen" id="screen-4">
+      <h2 class="screen-heading" style="margin-top: 12px;">سامحتيني؟</h2>
+      <div class="ask-card">
+        <div class="sender-tag">جيجي</div>
+        <div class="ask-bubble-text" id="ask-bubble-text">فكّري منيح قبل ما تجاوبيني 😉</div>
+      </div>
+
+      <button class="btn-forgive-big" id="forgive-confirm-btn">سامحتك 🤍</button>
+      <button class="btn-still-mad-sub" id="still-mad-btn">لسا زعلانة 😔</button>
+    </section>
+
+    <!-- 5. رجعت الشمس -->
+    <section class="screen" id="screen-5">
+      <div class="sunny-hero">
+        <div class="sun-rainbow">🌈☀️</div>
+        <h2 class="sunny-title">رجعت الشمس... ورجعت ضحكتك</h2>
+        <p class="sunny-sub">وأنا؟ رح ضل جنبك... حتى بالأيام الماطرة 🤍</p>
+
+        <div class="summary-card">
+          <div class="summary-lines">
+            <div>رفضتي <span id="reject-count-text">٠ مرات</span>... وربحتي:</div>
+            <div style="color: #8c2842;">عشا + كنافة + مشوار سوا 🤍</div>
+            <div class="summary-date">5 ديسمبر 2026</div>
+          </div>
+          <div class="approved-stamp">تمت<br>المسامحة</div>
         </div>
-      </section>
 
-      <section class="card">
-        <h2 class="section-title">وعودي إلك</h2>
-        <ul class="promises-list">
-          <li>🤍 <span>أسمعك للآخر وأفهم شو موجعك قبل ما أحكي أي كلمة.</span></li>
-          <li>🌧️ <span>ما أخلي الزعل يطول بيناتنا أبداً، لأنو كل دقيقة وزعلانة بتوجعني.</span></li>
-          <li>🫶 <span>أضل دايماً سندك، وملجأك، واللي بيحبك أكتر من مبارح بكل يوم بيمرق.</span></li>
-        </ul>
-      </section>
+        <a
+          class="wa-reply-btn"
+          id="whatsapp-link"
+          href="https://wa.me/963985846085?text=%D9%8A%D8%A7%20%D8%AC%D9%8A%D8%AC%D9%8A%20%D8%B4%D9%81%D8%AA%20%D8%A7%D9%84%D8%B5%D9%81%D8%AD%D8%A9%20%D9%88%D8%B1%D8%A7%D8%B6%D9%8A%D8%AA%D9%86%D9%8A%20%F0%9F%A4%8D"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ردّي على جيجي 💬
+        </a>
 
-      <section class="card final-box">
-        <h2 class="section-title">طمنيني عنك</h2>
-        <button class="btn-forgive" id="final-btn" style="width: 100%;">خلص راضيتيني؟ ✨</button>
-        <p class="final-reply" id="final-reply"></p>
-      </section>
-    </div>
-  </main>
+        <button class="restart-btn" id="restart-btn">من الأول</button>
+      </div>
+    </section>
+  </div>
 
   <script>
-    // عدّل هذا التاريخ إلى وقت بداية الزعل إذا أردت (السنة، الشهر 0-11، اليوم، الساعة، الدقيقة)
-    const upsetStart = new Date(Date.now() - (2 * 86400000 + 4 * 3600000 + 18 * 60000));
+    const screens = {
+      1: document.getElementById("screen-1"),
+      2: document.getElementById("screen-2"),
+      3: document.getElementById("screen-3"),
+      4: document.getElementById("screen-4"),
+      5: document.getElementById("screen-5")
+    };
 
-    let isForgiven = false;
-    let madClickCount = 0;
+    let isSunny = false;
+    let rejectCount = 0;
+    let stillMadStep = 0;
 
-    const madPhrases = [
-      "حقك والله.. بس دخيل قلبك لا تطوليها عليّ، قلبي ما بيتحمل زعلك.",
-      "طيب خدي نفس عميق.. وشوفي قديش اشتقت لضحكتك ولحكيك.",
-      "عم استنى بصبر.. بس كرمال عيونك خلينا نرجع متل الأول وأحلى."
+    function showScreen(num) {
+      Object.values(screens).forEach((s) => s.classList.remove("active"));
+      screens[num].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // الشاشة 1: كتابة الرسالة لغزل
+    const fullLetter =
+      "بعرف إني زعّلتك... وبعرف إن «آسف» لحالها ما بتكفي.\n\n" +
+      "بس من وقت ما زعلتي، الدنيا كلها صارت رمادية... حتى القهوة صار طعمها غلط.\n\n" +
+      "إنتِ أحلى شي بنهاري، وما بدي يمرق يوم وإنتِ بعيدة عني بقلبك.\n\n" +
+      "سامحيني... وأنا رح عوّضك عن كل دقيقة زعل.";
+
+    const letterEl = document.getElementById("letter-typewriter");
+    const sigBox = document.getElementById("signature-box");
+    let typeTimer = null;
+
+    function startLetterTyping() {
+      clearTimeout(typeTimer);
+      letterEl.textContent = "";
+      sigBox.classList.remove("show");
+      let i = 0;
+
+      function step() {
+        if (i < fullLetter.length) {
+          letterEl.textContent += fullLetter.charAt(i);
+          i++;
+          typeTimer = setTimeout(step, 26);
+        } else {
+          sigBox.classList.add("show");
+        }
+      }
+      step();
+    }
+
+    startLetterTyping();
+
+    document.getElementById("to-promises-btn").addEventListener("click", () => {
+      showScreen(2);
+      const cards = document.querySelectorAll(".promise-card");
+      cards.forEach((c) => c.classList.remove("visible"));
+      cards.forEach((card, idx) => {
+        setTimeout(() => card.classList.add("visible"), 160 * (idx + 1));
+      });
+    });
+
+    document.getElementById("to-slider-btn").addEventListener("click", () => {
+      showScreen(3);
+    });
+
+    // الشاشة 3: مقياس الزعل (0 = ولا شي، 100 = كتير)
+    const slider = document.getElementById("mad-slider");
+    const madPercent = document.getElementById("mad-percent");
+    const madCaption = document.getElementById("mad-caption");
+    const faceCircle = document.getElementById("face-circle");
+    const faceEyes = document.getElementById("face-eyes");
+    const faceMouth = document.getElementById("face-mouth");
+
+    function updateMoodFace() {
+      const val = Number(slider.value);
+      madPercent.textContent = `زعلانة ${val}٪`;
+
+      if (val >= 70) {
+        faceCircle.style.background = "#f3b5b0";
+        faceEyes.innerHTML = "<span>😠</span><span></span>";
+        faceEyes.style.justifyContent = "center";
+        faceEyes.style.fontSize = "2.2rem";
+        faceMouth.style.display = "none";
+        madCaption.textContent = "عارف إنك زعلانة... ومعك حق";
+      } else if (val >= 30) {
+        faceCircle.style.background = "#f7d3b5";
+        faceEyes.innerHTML = "<span>•</span><span>•</span>";
+        faceEyes.style.justifyContent = "space-between";
+        faceEyes.style.fontSize = "1.35rem";
+        faceMouth.style.display = "block";
+        faceMouth.className = "face-mouth neutral";
+        madCaption.textContent = "نص زعل؟ هاد تقدّم كبير 😅";
+      } else if (val > 0) {
+        faceCircle.style.background = "#fde4c4";
+        faceEyes.innerHTML = "<span>•</span><span>•</span>";
+        faceEyes.style.justifyContent = "space-between";
+        faceEyes.style.fontSize = "1.35rem";
+        faceMouth.style.display = "block";
+        faceMouth.className = "face-mouth happy";
+        madCaption.textContent = "شايف ضحكة صغيرة عم تهرب 👀";
+      } else {
+        faceCircle.style.background = "#ffe9b8";
+        faceEyes.innerHTML = "<span>◡</span><span>◡</span>";
+        faceEyes.style.justifyContent = "space-between";
+        faceEyes.style.fontSize = "1.4rem";
+        faceMouth.style.display = "block";
+        faceMouth.className = "face-mouth happy";
+        madCaption.textContent = "هيك أحلى بكتير 🤍";
+      }
+    }
+
+    slider.addEventListener("input", updateMoodFace);
+    updateMoodFace();
+
+    document.getElementById("to-ask-btn").addEventListener("click", () => {
+      stillMadStep = 0;
+      document.getElementById("ask-bubble-text").textContent = "فكّري منيح قبل ما تجاوبيني 😉";
+      document.getElementById("still-mad-btn").textContent = "لسا زعلانة 😔";
+      showScreen(4);
+    });
+
+    // الشاشة 4: أزرار "لسا زعلانة" و"سامحتك"
+    const stillMadMessages = [
+      { bubble: "طيب... وإذا عزمتك عالعشا؟ 🍽️", btn: "متأكدة؟ 🤨" },
+      { bubble: "وكنافة بعد العشا كمان؟ 🍰", btn: "طيب... لسا؟ 😅" },
+      { bubble:  "وباخدك عالسينما 😉", btn: "لسا عم فكّر 🙄" },
+      { bubble: "خلص... ما ضل غير زر واحد 😉", btn: "لسا زعلانة شوي 🥺" }
     ];
 
-    const daysEl = document.getElementById("days");
-    const hoursEl = document.getElementById("hours");
-    const minutesEl = document.getElementById("minutes");
-    const secondsEl = document.getElementById("seconds");
-    const statusNote = document.getElementById("status-note");
-    const gateActions = document.getElementById("gate-actions");
-    const forgiveBtn = document.getElementById("forgive-btn");
-    const stillMadBtn = document.getElementById("still-mad-btn");
-    const unlockedSection = document.getElementById("unlocked-content");
-    const typewriterEl = document.getElementById("typewriter-letter");
-    const finalBtn = document.getElementById("final-btn");
-    const finalReply = document.getElementById("final-reply");
-
-    const pad = (n) => String(n).padStart(2, "0");
-
-    function updateTimer() {
-      if (isForgiven) {
-        daysEl.textContent = "00";
-        hoursEl.textContent = "00";
-        minutesEl.textContent = "00";
-        secondsEl.textContent = "00";
-        return;
-      }
-
-      const diff = Math.max(0, Date.now() - upsetStart.getTime());
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-
-      daysEl.textContent = pad(d);
-      hoursEl.textContent = pad(h);
-      minutesEl.textContent = pad(m);
-      secondsEl.textContent = pad(s);
-    }
-
-    updateTimer();
-    setInterval(updateTimer, 1000);
-
-    stillMadBtn.addEventListener("click", () => {
-      if (isForgiven) return;
-      statusNote.textContent = madPhrases[madClickCount % madPhrases.length];
-      madClickCount++;
+    document.getElementById("still-mad-btn").addEventListener("click", () => {
+      rejectCount++;
+      const item = stillMadMessages[stillMadStep % stillMadMessages.length];
+      document.getElementById("ask-bubble-text").textContent = item.bubble;
+      document.getElementById("still-mad-btn").textContent = item.btn;
+      stillMadStep++;
+      spawnConfetti(14);
     });
 
-    const letterMessage =
-      "حبيبتي، الدنيا بلا رضاكي تقيلة ومابتنطاق، وزعلك بيوجع قلبي أكتر من أي شي تاني.\n" +
-      "أنا آسف من كل قلبي على كل شي ضايقك أو زعّلك، وما بدي بيناتنا غير الصدق والدفء والمحبة.\n" +
-      "وجودك بحياتي نعمة كبيرة، وما برضى أبداً يكون في غيمة بيناتنا.";
-
-    function typeWriter(text, index = 0) {
-      if (index === 0) typewriterEl.textContent = "";
-      if (index < text.length) {
-        typewriterEl.textContent += text.charAt(index);
-        setTimeout(() => typeWriter(text, index + 1), 28);
-      }
-    }
-
-    forgiveBtn.addEventListener("click", () => {
-      if (isForgiven) return;
-      isForgiven = true;
-      updateTimer();
-
-      document.body.classList.add("forgiven");
-      statusNote.textContent = "انصفّر العداد.. ووقف المطر، وصار الجو أدفى بوجودك.";
-      gateActions.innerHTML = `<div style="text-align:center;color:var(--success);font-weight:700;">تم تصفير العداد بنجاح 🤍</div>`;
-
-      unlockedSection.classList.add("unlocked");
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          unlockedSection.classList.add("visible");
-          typeWriter(letterMessage);
-        });
-      });
-
-      spawnHeartsBurst(28);
+    document.getElementById("forgive-confirm-btn").addEventListener("click", () => {
+      isSunny = true;
+      document.body.classList.add("sunny-mode");
+      document.getElementById("reject-count-text").textContent =
+        rejectCount === 0 ? "ولا مرة" : rejectCount === 1 ? "مرة وحدة" : rejectCount === 2 ? "مرتين" : `${rejectCount} مرات`;
+      showScreen(5);
+      spawnConfetti(48);
     });
 
-    finalBtn.addEventListener("click", () => {
-      finalReply.textContent = "الله يديمك إلي يا أحلى غزولتي ويا أغلى شي بحياتي 🤍✨";
-      spawnHeartsBurst(22);
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      isSunny = false;
+      rejectCount = 0;
+      stillMadStep = 0;
+      document.body.classList.remove("sunny-mode");
+      slider.value = 100;
+      updateMoodFace();
+      showScreen(1);
+      startLetterTyping();
     });
 
-    // مطر قبل المسامحة وقلوب دافئة بعد المسامحة
-    const canvas = document.getElementById("effects-canvas");
+    // خلفية المطر قبل المسامحة وبتلات/قلوب ملونة بعد المسامحة
+    const canvas = document.getElementById("weather-canvas");
     const ctx = canvas.getContext("2d");
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
 
     window.addEventListener("resize", () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
     });
 
-    const drops = Array.from({ length: 90 }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
+    const rainDrops = Array.from({ length: 85 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
       len: 10 + Math.random() * 14,
       speed: 5 + Math.random() * 6,
-      alpha: 0.18 + Math.random() * 0.25
+      alpha: 0.16 + Math.random() * 0.22
     }));
 
-    const floatingHearts = [];
+    const confetti = [];
+    const colors = ["#ff7597", "#ffd166", "#7bdff2", "#b8f2e6", "#ff9f1c"];
 
-    function spawnHeartsBurst(count) {
+    function spawnConfetti(count) {
       for (let i = 0; i < count; i++) {
-        floatingHearts.push({
-          x: Math.random() * width,
-          y: height + 20 + Math.random() * 120,
-          size: 14 + Math.random() * 14,
-          vy: 1.5 + Math.random() * 2.5,
-          vx: (Math.random() - 0.5) * 1.4,
-          alpha: 0.9
+        confetti.push({
+          x: Math.random() * w,
+          y: -20 - Math.random() * 140,
+          size: 7 + Math.random() * 7,
+          vy: 1.8 + Math.random() * 2.8,
+          vx: (Math.random() - 0.5) * 2.2,
+          color: colors[i % colors.length],
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.12
         });
       }
     }
 
-    function drawHeart(x, y, size, alpha) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(size / 20, size / 20);
-      ctx.globalAlpha = Math.max(0, alpha);
-      ctx.fillStyle = "#ff85a2";
-      ctx.beginPath();
-      ctx.moveTo(0, 6);
-      ctx.bezierCurveTo(-10, -4, -20, 4, 0, 18);
-      ctx.bezierCurveTo(20, 4, 10, -4, 0, 6);
-      ctx.fill();
-      ctx.restore();
-    }
+    function loop() {
+      ctx.clearRect(0, 0, w, h);
 
-    function animate() {
-      ctx.clearRect(0, 0, width, height);
-
-      if (!isForgiven) {
-        ctx.strokeStyle = "rgba(180, 205, 255, 0.35)";
+      if (!isSunny) {
+        ctx.strokeStyle = "rgba(185, 210, 255, 0.35)";
         ctx.lineWidth = 1.2;
-        for (const d of drops) {
+        for (const d of rainDrops) {
           ctx.globalAlpha = d.alpha;
           ctx.beginPath();
           ctx.moveTo(d.x, d.y);
@@ -477,31 +799,35 @@
 
           d.y += d.speed;
           d.x -= 0.6;
-          if (d.y > height) {
+          if (d.y > h) {
             d.y = -20;
-            d.x = Math.random() * width;
+            d.x = Math.random() * w;
           }
         }
         ctx.globalAlpha = 1;
-      } else if (floatingHearts.length < 12 && Math.random() < 0.04) {
-        spawnHeartsBurst(1);
       }
 
-      for (let i = floatingHearts.length - 1; i >= 0; i--) {
-        const h = floatingHearts[i];
-        drawHeart(h.x, h.y, h.size, h.alpha);
-        h.y -= h.vy;
-        h.x += h.vx;
-        h.alpha -= 0.004;
-        if (h.y < -40 || h.alpha <= 0) {
-          floatingHearts.splice(i, 1);
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const p = confetti[i];
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+        ctx.restore();
+
+        p.y += p.vy;
+        p.x += p.vx;
+        p.rot += p.vRot;
+        if (p.y > h + 30) {
+          confetti.splice(i, 1);
         }
       }
 
-      requestAnimationFrame(animate);
+      requestAnimationFrame(loop);
     }
 
-    animate();
+    loop();
   </script>
 </body>
 </html>
