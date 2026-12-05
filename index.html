@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حقك عليّ.. 🤍</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #090d16;
+      --bg-bottom: #121a2b;
+      --card-bg: rgba(18, 26, 43, 0.72);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text-main: #f4f6fb;
+      --text-muted: #b7c2d6;
+      --accent: #e56b8a;
+      --accent-soft: rgba(229, 107, 138, 0.18);
+      --warm-glow: rgba(255, 196, 130, 0.16);
+      --success: #7bd8a6;
+    }
+
+    body.forgiven {
+      --bg-top: #261623;
+      --bg-bottom: #422233;
+      --card-bg: rgba(58, 30, 45, 0.72);
+      --card-border: rgba(255, 214, 185, 0.24);
+      --text-main: #fff8f3;
+      --text-muted: #f5dcd1;
+      --accent: #ff7b9c;
+      --accent-soft: rgba(255, 123, 156, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Cairo', sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at 50% 0%, var(--warm-glow), transparent 55%),
+                  linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+      transition: background 1.4s ease, color 1s ease;
+      overflow-x: hidden;
+      position: relative;
+      padding: 28px 16px 64px;
+    }
+
+    #effects-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+      transition: all 0.6s ease;
+    }
+
+    .header-tag {
+      display: inline-block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.06);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-family: 'Aref Ruqaa', serif;
+      font-size: 2.1rem;
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      line-height: 1.7;
+    }
+
+    .timer-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 20px 0 16px;
+      direction: ltr;
+    }
+
+    .time-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+
+    .time-num {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .status-note {
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      min-height: 24px;
+      margin-bottom: 16px;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button {
+      font-family: 'Cairo', sans-serif;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.18s ease, opacity 0.3s ease, background 0.3s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-forgive {
+      background: linear-gradient(135deg, #e56b8a, #c84b6e);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(229, 107, 138, 0.35);
+    }
+
+    .btn-still-mad {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.92rem;
+      padding: 11px 16px;
+    }
+
+    .locked-section {
+      display: none;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .locked-section.unlocked {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .locked-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-title {
+      font-family: 'Aref Ruqaa', serif;
+      font-size: 1.55rem;
+      margin-bottom: 12px;
+      color: #ffd6be;
+    }
+
+    .letter-text {
+      font-size: 1.04rem;
+      line-height: 1.95;
+      white-space: pre-line;
+      min-height: 120px;
+    }
+
+    .sweet-note {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      border-right: 4px solid var(--accent);
+      font-size: 0.98rem;
+      line-height: 1.8;
+      color: #fff2ec;
+    }
+
+    .promises-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .promises-list li {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 13px 15px;
+      font-size: 0.96rem;
+      line-height: 1.7;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .final-box {
+      text-align: center;
+    }
+
+    .final-reply {
+      margin-top: 14px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #ffe3d3;
+      min-height: 28px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="effects-canvas"></canvas>
+
+  <main class="container">
+    <section class="card" id="gate-card">
+      <span class="header-tag">🌧️ تحت المطر.. قبل ما يصفى الجو</span>
+      <h1>حقك عليّ يا أغلى الناس</h1>
+      <p class="subtitle">
+        ما بيمشي الحال ولا بيفتح الكلام من تحت إلا لما تصفرّي العداد وتقوليلي إنو خفّ زعلك شوي.
+      </p>
+
+      <div class="timer-grid">
+        <div class="time-box">
+          <div class="time-num" id="days">00</div>
+          <div class="time-label">أيام</div>
+        </div>
+        <div class="time-box">
+          <div class="time-num" id="hours">00</div>
+          <div class="time-label">ساعات</div>
+        </div>
+        <div class="time-box">
+          <div class="time-num" id="minutes">00</div>
+          <div class="time-label">دقائق</div>
+        </div>
+        <div class="time-box">
+          <div class="time-num" id="seconds">00</div>
+          <div class="time-label">ثواني</div>
+        </div>
+      </div>
+
+      <div class="status-note" id="status-note">
+        قديش صارلك زعلانة مني؟ العداد شغال والصفحة مقفلة لحد ما تسامحيني.
+      </div>
+
+      <div class="actions" id="gate-actions">
+        <button class="btn-forgive" id="forgive-btn">سامحتك.. صفّر العداد 🤍</button>
+        <button class="btn-still-mad" id="still-mad-btn">لسا زعلانة شوي 🌧️</button>
+      </div>
+    </section>
+
+    <div class="locked-section" id="unlocked-content">
+      <section class="card">
+        <h2 class="section-title">رسالة من القلب..</h2>
+        <p class="letter-text" id="typewriter-letter"></p>
+        <div class="sweet-note" id="sweet-under-note">
+          ع فكرة.. حتى وإنتي زعلانة بتضلي أحلى وأغلى شي بحياتي، بس رضاكي وضحكتك بيقلبوا الدنيا كلها جنة.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">وعودي إلك</h2>
+        <ul class="promises-list">
+          <li>🤍 <span>أسمعك للآخر وأفهم شو موجعك قبل ما أحكي أي كلمة.</span></li>
+          <li>🌧️ <span>ما أخلي الزعل يطول بيناتنا أبداً، لأنو كل دقيقة وزعلانة بتوجعني.</span></li>
+          <li>🫶 <span>أضل دايماً سندك، وملجأك، واللي بيحبك أكتر من مبارح بكل يوم بيمرق.</span></li>
+        </ul>
+      </section>
+
+      <section class="card final-box">
+        <h2 class="section-title">طمنيني عنك</h2>
+        <button class="btn-forgive" id="final-btn" style="width: 100%;">خلص راضيتيني؟ ✨</button>
+        <p class="final-reply" id="final-reply"></p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // عدّل هذا التاريخ إلى وقت بداية الزعل إذا أردت (السنة، الشهر 0-11، اليوم، الساعة، الدقيقة)
+    const upsetStart = new Date(Date.now() - (2 * 86400000 + 4 * 3600000 + 18 * 60000));
+
+    let isForgiven = false;
+    let madClickCount = 0;
+
+    const madPhrases = [
+      "حقك والله.. بس دخيل قلبك لا تطوليها عليّ، قلبي ما بيتحمل زعلك.",
+      "طيب خدي نفس عميق.. وشوفي قديش اشتقت لضحكتك ولحكيك.",
+      "عم استنى بصبر.. بس كرمال عيونك خلينا نرجع متل الأول وأحلى."
+    ];
+
+    const daysEl = document.getElementById("days");
+    const hoursEl = document.getElementById("hours");
+    const minutesEl = document.getElementById("minutes");
+    const secondsEl = document.getElementById("seconds");
+    const statusNote = document.getElementById("status-note");
+    const gateActions = document.getElementById("gate-actions");
+    const forgiveBtn = document.getElementById("forgive-btn");
+    const stillMadBtn = document.getElementById("still-mad-btn");
+    const unlockedSection = document.getElementById("unlocked-content");
+    const typewriterEl = document.getElementById("typewriter-letter");
+    const finalBtn = document.getElementById("final-btn");
+    const finalReply = document.getElementById("final-reply");
+
+    const pad = (n) => String(n).padStart(2, "0");
+
+    function updateTimer() {
+      if (isForgiven) {
+        daysEl.textContent = "00";
+        hoursEl.textContent = "00";
+        minutesEl.textContent = "00";
+        secondsEl.textContent = "00";
+        return;
+      }
+
+      const diff = Math.max(0, Date.now() - upsetStart.getTime());
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+
+      daysEl.textContent = pad(d);
+      hoursEl.textContent = pad(h);
+      minutesEl.textContent = pad(m);
+      secondsEl.textContent = pad(s);
+    }
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
+
+    stillMadBtn.addEventListener("click", () => {
+      if (isForgiven) return;
+      statusNote.textContent = madPhrases[madClickCount % madPhrases.length];
+      madClickCount++;
+    });
+
+    const letterMessage =
+      "حبيبتي، الدنيا بلا رضاكي تقيلة ومابتنطاق، وزعلك بيوجع قلبي أكتر من أي شي تاني.\n" +
+      "أنا آسف من كل قلبي على كل شي ضايقك أو زعّلك، وما بدي بيناتنا غير الصدق والدفء والمحبة.\n" +
+      "وجودك بحياتي نعمة كبيرة، وما برضى أبداً يكون في غيمة بيناتنا.";
+
+    function typeWriter(text, index = 0) {
+      if (index === 0) typewriterEl.textContent = "";
+      if (index < text.length) {
+        typewriterEl.textContent += text.charAt(index);
+        setTimeout(() => typeWriter(text, index + 1), 28);
+      }
+    }
+
+    forgiveBtn.addEventListener("click", () => {
+      if (isForgiven) return;
+      isForgiven = true;
+      updateTimer();
+
+      document.body.classList.add("forgiven");
+      statusNote.textContent = "انصفّر العداد.. ووقف المطر، وصار الجو أدفى بوجودك.";
+      gateActions.innerHTML = `<div style="text-align:center;color:var(--success);font-weight:700;">تم تصفير العداد بنجاح 🤍</div>`;
+
+      unlockedSection.classList.add("unlocked");
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          unlockedSection.classList.add("visible");
+          typeWriter(letterMessage);
+        });
+      });
+
+      spawnHeartsBurst(28);
+    });
+
+    finalBtn.addEventListener("click", () => {
+      finalReply.textContent = "الله يديمك إلي يا أحلى غزولتي ويا أغلى شي بحياتي 🤍✨";
+      spawnHeartsBurst(22);
+    });
+
+    // مطر قبل المسامحة وقلوب دافئة بعد المسامحة
+    const canvas = document.getElementById("effects-canvas");
+    const ctx = canvas.getContext("2d");
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const drops = Array.from({ length: 90 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      len: 10 + Math.random() * 14,
+      speed: 5 + Math.random() * 6,
+      alpha: 0.18 + Math.random() * 0.25
+    }));
+
+    const floatingHearts = [];
+
+    function spawnHeartsBurst(count) {
+      for (let i = 0; i < count; i++) {
+        floatingHearts.push({
+          x: Math.random() * width,
+          y: height + 20 + Math.random() * 120,
+          size: 14 + Math.random() * 14,
+          vy: 1.5 + Math.random() * 2.5,
+          vx: (Math.random() - 0.5) * 1.4,
+          alpha: 0.9
+        });
+      }
+    }
+
+    function drawHeart(x, y, size, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(size / 20, size / 20);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = "#ff85a2";
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.bezierCurveTo(-10, -4, -20, 4, 0, 18);
+      ctx.bezierCurveTo(20, 4, 10, -4, 0, 6);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, width, height);
+
+      if (!isForgiven) {
+        ctx.strokeStyle = "rgba(180, 205, 255, 0.35)";
+        ctx.lineWidth = 1.2;
+        for (const d of drops) {
+          ctx.globalAlpha = d.alpha;
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(d.x - 1.5, d.y + d.len);
+          ctx.stroke();
+
+          d.y += d.speed;
+          d.x -= 0.6;
+          if (d.y > height) {
+            d.y = -20;
+            d.x = Math.random() * width;
+          }
+        }
+        ctx.globalAlpha = 1;
+      } else if (floatingHearts.length < 12 && Math.random() < 0.04) {
+        spawnHeartsBurst(1);
+      }
+
+      for (let i = floatingHearts.length - 1; i >= 0; i--) {
+        const h = floatingHearts[i];
+        drawHeart(h.x, h.y, h.size, h.alpha);
+        h.y -= h.vy;
+        h.x += h.vx;
+        h.alpha -= 0.004;
+        if (h.y < -40 || h.alpha <= 0) {
+          floatingHearts.splice(i, 1);
+        }
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
